@@ -1,0 +1,33 @@
+// prisma/schema.prisma
+// Using SQLite for local dev — swap provider to "postgresql" and update DATABASE_URL for production (Supabase, etc.)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Appointment {
+  id            String   @id @default(cuid())
+  customerName  String
+  phoneNumber   String
+  appointmentAt DateTime
+  service       String   @default("General Appointment")
+  notes         String?
+
+  // Messaging status
+  confirmationSent  Boolean  @default(false)
+  confirmationSentAt DateTime?
+  reminderSent      Boolean  @default(false)
+  reminderSentAt    DateTime?
+
+  // Twilio message SIDs for tracking
+  confirmationSid   String?
+  reminderSid       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
