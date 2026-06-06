@@ -1,5 +1,7 @@
 # Aphrodite Esthetics Clinic — Appointment Reminder System
 
+https://github.com/user-attachments/assets/8e829c01-d10e-4ed1-b382-f993b6a3dd62
+
 The application provides a booking form where clinic staff can enter a client's name, phone number, appointment date and time, and the requested treatment. On submission, the appointment is saved to a PostgreSQL database and a WhatsApp confirmation message is sent immediately to the client's number via the Twilio API. If WhatsApp delivery fails for any reason, the system retries automatically over SMS.
 
 <img width="1920" height="858" alt="Screenshot (1530)" src="https://github.com/user-attachments/assets/1bdff553-ae0a-4be2-8174-0662a5f8dd1a" />
