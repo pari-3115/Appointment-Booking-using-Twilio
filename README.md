@@ -20,7 +20,6 @@ A dashboard on the same page displays all appointments pulled live from the data
 | 📋 Booking Form | Name, phone, date/time, service, notes |
 | 💬 Instant Confirmation | WhatsApp message sent on form submit |
 | 📊 Live Dashboard | All appointments, auto-refreshes every 30s |
-| ⏰ Auto Reminders | Cron job sends reminder if appointment is within 1 hour |
 | 🔄 SMS Fallback | Falls back to SMS if WhatsApp send fails |
 | 🧪 Simulation Mode | Works without Twilio — logs messages to console |
 
