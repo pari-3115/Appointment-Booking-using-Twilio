@@ -1,7 +1,15 @@
-# 📅 Appointment Reminder System
-**Better Call Centers / El Paso Water Quality**
+# Aphrodite Esthetics Clinic — Appointment Reminder System
 
-A full-stack Next.js app that books appointments and automatically sends **WhatsApp** (or SMS fallback) confirmations and reminders via Twilio.
+The application provides a booking form where clinic staff can enter a client's name, phone number, appointment date and time, and the requested treatment. On submission, the appointment is saved to a PostgreSQL database and a WhatsApp confirmation message is sent immediately to the client's number via the Twilio API. If WhatsApp delivery fails for any reason, the system retries automatically over SMS.
+
+<img width="1920" height="858" alt="Screenshot (1530)" src="https://github.com/user-attachments/assets/1bdff553-ae0a-4be2-8174-0662a5f8dd1a" />
+
+A dashboard on the same page displays all appointments pulled live from the database, updating every 30 seconds. Appointments are filterable by upcoming or past status, and each row shows whether the confirmation and reminder messages were successfully delivered.
+
+<img width="1846" height="887" alt="Screenshot (1529)" src="https://github.com/user-attachments/assets/c73f6383-dc7c-4786-a388-ee9823a8c748" />
+
+
+<img width="1057" height="882" alt="Screenshot 2026-06-06 162341" src="https://github.com/user-attachments/assets/512067ea-afd5-47be-ba8d-0aceeac90aea" />
 
 ---
 
@@ -58,176 +66,6 @@ appt-reminder/
 └── README.md
 ```
 
----
-
-## 🚀 Quick Start (Local)
-
-### 1. Install dependencies
-```bash
-npm install
-```
-
-### 2. Set up environment
-```bash
-cp .env.example .env
-# Edit .env — at minimum the database URL is pre-configured for SQLite
-```
-
-### 3. Set up the database
-```bash
-npx prisma db push        # Creates the SQLite database + tables
-npx prisma generate       # Generates Prisma client
-```
-
-### 4. Run the dev server
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) — the app works immediately in **simulation mode** (messages are logged to your terminal instead of being sent).
-
----
-
-## 📱 Configuring Real WhatsApp / SMS (Twilio)
-
-### Step 1 — Create a free Twilio account
-Go to [https://console.twilio.com](https://console.twilio.com) and sign up.
-
-### Step 2 — Get your credentials
-From your Twilio Console dashboard, copy:
-- **Account SID** (starts with `AC...`)
-- **Auth Token**
-
-### Step 3 — Set up WhatsApp Sandbox (for development)
-1. In Twilio Console → Messaging → Try it out → Send a WhatsApp message
-2. Follow instructions to join the sandbox (send a WhatsApp message to `+1 415 523 8886` with the sandbox code)
-3. Use `whatsapp:+14155238886` as `TWILIO_WHATSAPP_FROM`
-
-### Step 4 — Get an SMS number (for fallback)
-1. Twilio Console → Phone Numbers → Buy a number
-2. Copy the number to `TWILIO_SMS_FROM`
-
-### Step 5 — Update .env
-```env
-TWILIO_ACCOUNT_SID="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-TWILIO_AUTH_TOKEN="your_actual_auth_token"
-TWILIO_WHATSAPP_FROM="whatsapp:+14155238886"
-TWILIO_SMS_FROM="+1xxxxxxxxxx"
-USE_WHATSAPP="true"
-```
-
-Restart the dev server — messages will now send for real.
-
----
-
-## 🗄 Switching to PostgreSQL (Production)
-
-### 1. Create a free Supabase project at [supabase.com](https://supabase.com)
-
-### 2. Copy the connection string (Settings → Database → Connection string → URI)
-
-### 3. Update prisma/schema.prisma
-```prisma
-datasource db {
-  provider = "postgresql"   // ← change from "sqlite"
-  url      = env("DATABASE_URL")
-}
-```
-
-### 4. Update .env (or Vercel env vars)
-```env
-DATABASE_URL="postgresql://postgres:[PASSWORD]@db.[PROJECT].supabase.co:5432/postgres"
-```
-
-### 5. Push schema
-```bash
-npx prisma db push
-```
-
----
-
-## ⏰ Bonus: Automatic Reminders
-
-The `/api/send-reminder` endpoint:
-1. Finds all appointments within the next 60 minutes
-2. Skips those already reminded
-3. Sends a reminder WhatsApp/SMS
-4. Marks them as reminded in the database
-
-### Running locally (manual test)
-```bash
-curl -X POST http://localhost:3000/api/send-reminder \
-  -H "x-cron-secret: dev-secret-change-in-production"
-```
-
-### On Vercel — automatic via cron
-The `vercel.json` schedules this every 10 minutes automatically:
-```json
-{
-  "crons": [{ "path": "/api/send-reminder", "schedule": "*/10 * * * *" }]
-}
-```
-The Vercel cron sends a `GET` with `Authorization: Bearer <CRON_SECRET>`.
-Set `CRON_SECRET` in your Vercel project environment variables.
-
-### External cron (cron-job.org — free)
-1. Go to [cron-job.org](https://cron-job.org)
-2. Create a job: `POST https://your-domain.com/api/send-reminder`
-3. Add header: `x-cron-secret: your_cron_secret`
-4. Schedule: every 10 minutes
-
----
-
-## 🌐 Deploy to Vercel
-
-```bash
-npm install -g vercel
-vercel
-
-# Set environment variables in Vercel dashboard:
-# DATABASE_URL, TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN,
-# TWILIO_WHATSAPP_FROM, TWILIO_SMS_FROM, CRON_SECRET
-```
-
----
-
-## 🔌 API Reference
-
-### `POST /api/appointments`
-Create an appointment and send confirmation.
-
-**Body:**
-```json
-{
-  "customerName": "Jane Smith",
-  "phoneNumber": "+19155550100",
-  "appointmentAt": "2025-08-15T14:30:00.000Z",
-  "service": "Water Quality Consultation",
-  "notes": "Second floor unit"
-}
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "data": {
-    "appointment": { "id": "...", "customerName": "...", ... },
-    "messageSent": true,
-    "messageChannel": "whatsapp",
-    "simulated": false
-  }
-}
-```
-
-### `GET /api/appointments`
-Returns all appointments, newest first.
-
-### `POST /api/send-reminder`
-Triggers reminder check (requires `x-cron-secret` header).
-
----
-
 ## 🧠 Data Flow
 
 ```
@@ -253,22 +91,11 @@ Send reminder → DB updated with reminderSent: true
 ```
 
 ---
+## Twilio WhatsApp Sandbox
 
-## 🧪 Prisma Studio (Database GUI)
+This project uses the Twilio WhatsApp sandbox rather than a fully approved business number. The sandbox is a testing environment that Twilio provides for development — messages can only be sent to numbers that have opted in by texting a join keyword to the sandbox number.
 
-```bash
-npx prisma studio
-# Opens at http://localhost:5555 — browse all appointments visually
-```
+The limitation this creates in practice is that only phone numbers which have explicitly joined the sandbox will receive messages. In a production deployment, this would be replaced with an approved WhatsApp Business sender, at which point the opt-in requirement falls away entirely and messages can be sent to any number without prior contact.
 
----
+Everything else in the send logic — the API calls, the fallback to SMS, the delivery status tracking — works identically to how it would in production. The sandbox is purely a sender-side restriction.
 
-## 📝 Written Explanation (Test Submission)
-
-**Tools used:** Next.js 14 (App Router) for both frontend and backend API routes, Prisma ORM with SQLite for local development (easily swapped to PostgreSQL via Supabase for production), Twilio for WhatsApp and SMS messaging, and Tailwind CSS for styling.
-
-**How data flows:** A user submits the booking form → a `POST` request hits `/api/appointments` → Prisma saves the record → Twilio sends a WhatsApp confirmation (falling back to SMS automatically if WhatsApp fails) → the response updates the dashboard in real time without a page reload.
-
-**Hardest part:** The reminder logic required careful handling of timezone-aware date comparisons and idempotency — ensuring a reminder is never sent twice even if the cron fires multiple times in the same window, solved by the `reminderSent` boolean flag checked atomically before sending.
-
-**Bonus implemented:** Automatic 1-hour reminder via a cron-protected endpoint (`/api/send-reminder`), scheduled every 10 minutes via `vercel.json` on Vercel or any external cron service.
