@@ -1,17 +1,4 @@
-// src/app/api/send-reminder/route.ts
-//
-// BONUS endpoint — sends reminder messages for appointments within 1 hour.
-//
-// Call this on a schedule:
-//   • Vercel Cron: add to vercel.json (see README)
-//   • External cron (cron-job.org, GitHub Actions): GET/POST this URL every 5–10 minutes
-//   • Protected by CRON_SECRET header to prevent public abuse
-//
-// Logic:
-//   1. Find all appointments where appointmentAt is between NOW and NOW+60min
-//   2. Skip any that already had a reminder sent
-//   3. Send WhatsApp/SMS reminder
-//   4. Mark reminderSent = true
+
 
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
